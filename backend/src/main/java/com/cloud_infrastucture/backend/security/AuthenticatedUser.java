@@ -11,19 +11,34 @@ public final class AuthenticatedUser {
     private AuthenticatedUser() {
     }
 
-    public static UUID getUserId() {
+    public static AuthenticatedUserPrincipal getPrincipal() {
 
         Authentication authentication =
-                SecurityContextHolder.getContext()
-                        .getAuthentication();
+                SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null ||
-                !authentication.isAuthenticated()) {
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal()
+                        instanceof AuthenticatedUserPrincipal principal)) {
+
             throw new IllegalStateException(
                     "No authenticated user found"
             );
         }
 
-        return UUID.fromString(authentication.getName());
+        return principal;
+    }
+
+    public static UUID getUserId() {
+        return getPrincipal().userId();
+    }
+
+    public static String getEmail() {
+        return getPrincipal().email();
+    }
+
+    public static java.util.List<AuthenticatedUserPrincipal.OrganizationMembership>
+            getMemberships() {
+        return getPrincipal().memberships();
     }
 }

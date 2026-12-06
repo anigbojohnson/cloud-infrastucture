@@ -5,6 +5,9 @@ import com.cloud_infrastucture.backend.auth.dto.LoginRequest;
 import com.cloud_infrastucture.backend.auth.dto.LoginResponse;
 import com.cloud_infrastucture.backend.auth.dto.RegisterRequest;
 import com.cloud_infrastucture.backend.auth.dto.RegisterResponse;
+import com.cloud_infrastucture.backend.auth.dto.ProfileResponse;
+import com.cloud_infrastucture.backend.security.AuthenticatedUser;
+import com.cloud_infrastucture.backend.security.AuthenticatedUserPrincipal;
 import com.cloud_infrastucture.backend.user.UserService;
 
 import jakarta.validation.Valid;
@@ -34,11 +37,26 @@ public class AuthController {
                 .body(response);
     }
 
-        @PostMapping("/login")
+    @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request) {
 
         LoginResponse response = userService.login(request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ProfileResponse> getProfile() {
+
+        AuthenticatedUserPrincipal principal =
+                AuthenticatedUser.getPrincipal();
+
+        ProfileResponse response = new ProfileResponse(
+                principal.userId(),
+                principal.email(),
+                principal.memberships()
+        );
 
         return ResponseEntity.ok(response);
     }
