@@ -29,7 +29,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(
             @Valid @RequestBody RegisterRequest request) {
-
+                
         RegisterResponse response = userService.register(request);
 
         return ResponseEntity

@@ -1,6 +1,8 @@
 
 package com.cloud_infrastucture.backend.user;
 
+import com.cloud_infrastucture.backend.auth.dto.LoginRequest;
+import com.cloud_infrastucture.backend.auth.dto.LoginResponse;
 import com.cloud_infrastucture.backend.auth.dto.RegisterRequest;
 import com.cloud_infrastucture.backend.auth.dto.RegisterResponse;
 import com.cloud_infrastucture.backend.organization.Organization;
@@ -8,6 +10,7 @@ import com.cloud_infrastucture.backend.organization.OrganizationMember;
 import com.cloud_infrastucture.backend.organization.OrganizationMemberRepository;
 import com.cloud_infrastucture.backend.organization.OrganizationRepository;
 import com.cloud_infrastucture.backend.organization.OrganizationRole;
+import com.cloud_infrastucture.backend.security.JwtService;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,11 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 import java.util.UUID;
-
-import com.cloud_infrastucture.backend.security.JwtService;
-import com.cloud_infrastucture.backend.auth.dto.LoginRequest;
-import com.cloud_infrastucture.backend.auth.dto.LoginResponse;
-import java.util.Optional;
 
 @Service
 public class UserService {
@@ -42,26 +40,33 @@ public class UserService {
         this.organizationMemberRepository = organizationMemberRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        
     }
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
 
-        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String email = request.email()
+                .trim()
+                .toLowerCase(Locale.ROOT);
 
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("An account with this email already exists");
+            throw new IllegalArgumentException(
+                    "An account with this email already exists"
+            );
         }
 
+        // Create the user.
         User user = new User();
         user.setFirstName(request.firstName().trim());
         user.setLastName(request.lastName().trim());
         user.setEmail(email);
-        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setPassword(
+                passwordEncoder.encode(request.password())
+        );
 
         User savedUser = userRepository.save(user);
 
+        // Create the organisation.
         Organization organization = new Organization();
         organization.setName(request.organizationName().trim());
 
@@ -75,14 +80,15 @@ public class UserService {
             baseSlug = "organization";
         }
 
-        String slug = baseSlug + "-" +
-                UUID.randomUUID().toString().substring(0, 8);
+        String slug = baseSlug + "-"
+                + UUID.randomUUID().toString().substring(0, 8);
 
         organization.setSlug(slug);
 
         Organization savedOrganization =
                 organizationRepository.save(organization);
 
+        // Make the registering user the organisation owner.
         OrganizationMember membership = new OrganizationMember();
         membership.setUser(savedUser);
         membership.setOrganization(savedOrganization);
@@ -104,14 +110,24 @@ public class UserService {
 
     public LoginResponse login(LoginRequest request) {
 
-        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String email = request.email()
+                .trim()
+                .toLowerCase(Locale.ROOT);
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Invalid email or password"));
+                        new IllegalArgumentException(
+                                "Invalid email or password"
+                        )
+                );
 
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new IllegalArgumentException("Invalid email or password");
+        if (!passwordEncoder.matches(
+                request.password(),
+                user.getPassword())) {
+
+            throw new IllegalArgumentException(
+                    "Invalid email or password"
+            );
         }
 
         String token = jwtService.generateToken(
@@ -127,5 +143,4 @@ public class UserService {
                 jwtService.getExpirationMs() / 1000
         );
     }
-
 }
