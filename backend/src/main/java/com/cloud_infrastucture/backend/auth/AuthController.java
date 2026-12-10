@@ -78,7 +78,6 @@ public class AuthController {
         URI loginUri = URI.create(
             "http://localhost:3000/login?verified=true"
         );
-        System.out.println("jesus is lord");
         return ResponseEntity
             .status(HttpStatus.FOUND)
             .location(loginUri)
