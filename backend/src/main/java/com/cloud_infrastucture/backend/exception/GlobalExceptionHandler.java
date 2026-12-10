@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.cloud_infrastucture.backend.exception.DuplicateEmailException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,4 +38,32 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(response);
     }
+
+
+
+@ExceptionHandler(DuplicateEmailException.class)
+public ResponseEntity<Map<String, String>> handleDuplicateEmail(
+        DuplicateEmailException exception) {
+
+    Map<String, String> response = new LinkedHashMap<>();
+
+    response.put("message", exception.getMessage());
+
+    return ResponseEntity
+            .status(HttpStatus.CONFLICT)
+            .body(response);
+    }
+
+@ExceptionHandler(EmailNotVerifiedException.class)
+public ResponseEntity<Map<String, String>> handleEmailNotVerified(
+        EmailNotVerifiedException exception) {
+
+    Map<String, String> response = new LinkedHashMap<>();
+    response.put("message", exception.getMessage());
+
+    return ResponseEntity
+            .status(HttpStatus.FORBIDDEN)
+            .body(response);
+}
+
 }

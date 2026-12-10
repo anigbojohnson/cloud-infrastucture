@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+"use client";
+
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Cloud,
@@ -10,10 +13,16 @@ import {
   Mail,
   ShieldCheck,
   Zap,
+  CheckCircle2
 } from "lucide-react";
 
-export default function LoginPage() {
+
+function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const searchParams = useSearchParams();
+
+  const emailVerified = searchParams.get("verified") === "true";
+
 
   return (
     <main className="auth-background auth-grid flex min-h-screen items-center justify-center px-5 py-10">
@@ -79,6 +88,22 @@ export default function LoginPage() {
             <p className="mt-3 text-sm text-slate-500">
               Enter your account details to access your workspace.
             </p>
+
+            {emailVerified && (
+              <div
+                role="status"
+                className="mt-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+              >
+                <CheckCircle2
+                  size={20}
+                  className="mt-0.5 shrink-0 text-green-600"
+                />
+                <p>
+                  Your email has been successfully verified. You can now log
+                  in.
+                </p>
+              </div>
+            )}
 
             <form
               className="mt-9 space-y-5"
@@ -176,5 +201,15 @@ export default function LoginPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <LoginForm />
+    </Suspense>
   );
 }

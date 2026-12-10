@@ -18,16 +18,14 @@ const isFormValid = (
   firstName: string,
   lastName: string,
   email: string,
-  password: string,
-  organizationName: string
+  password: string
 ) => {
   return (
     firstName.trim().length > 0 &&
     lastName.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
     password.length >= 8 &&
-    password.length <= 72 &&
-    organizationName.trim().length > 0
+    password.length <= 72 
   );
 };
 
@@ -40,7 +38,6 @@ const [formValues, setFormValues] = useState({
   lastName: "",
   email: "",
   password: "",
-  organizationName: "",
 });
 
 const formIsValid = isFormValid(
@@ -48,7 +45,6 @@ const formIsValid = isFormValid(
   formValues.lastName,
   formValues.email,
   formValues.password,
-  formValues.organizationName
 );
 
 const [showPassword, setShowPassword] = useState(false);
@@ -91,11 +87,6 @@ const validateField = (name: string, value: string) => {
       }
       break;
 
-    case "organizationName":
-      if (!value.trim()) {
-        message = "Organization name is required";
-      }
-      break;
   }
 
   setFieldErrors((previous) => {
@@ -124,7 +115,6 @@ const handleSubmit = async (
     lastName: String(formData.get("lastName") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim(),
     password: String(formData.get("password") ?? ""),
-    organizationName: String(formData.get("organizationName") ?? "").trim(),
   };
 
   setError("");
@@ -147,7 +137,6 @@ const handleSubmit = async (
    
 const data = await response.json().catch(() => null);
 
-console.log("Backend response:", data);
 
 if (!response.ok) {
   const backendErrors = data?.errors;
@@ -190,9 +179,6 @@ if (!response.ok) {
 
     setSuccess(true);
 
-    setTimeout(() => {
-      router.push("/login");
-    }, 1200);
 
   } catch (err) {
     setError("Unable to connect to the server. Please try again.");
@@ -276,6 +262,12 @@ if (!response.ok) {
                     {error}
                   </div>
                 )}
+
+                {success && (
+                  <div className="mb-4 rounded-md bg-green-50 border border-green-200 p-3 text-sm text-green-700">
+                    {"Registration successful! A verification email has been sent to your email address."}
+                  </div>
+                )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="firstName" className="mb-2 block text-sm font-medium text-slate-700">
@@ -341,7 +333,7 @@ if (!response.ok) {
 
               <div>
                 <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-700">
-                  Work email
+                  Email
                 </label>
                 <div className="relative">
                   <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -349,7 +341,7 @@ if (!response.ok) {
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="you@company.com"
+                    placeholder="your@Email.com"
                     onChange={(e) =>{
                           const value = e.target.value;
 
@@ -371,35 +363,6 @@ if (!response.ok) {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="organization" className="mb-2 block text-sm font-medium text-slate-700">
-                  Organisation name
-                </label>
-                <div className="relative">
-                  <Building2 size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="organization"
-                    name="organizationName"
-                    type="text"
-                    placeholder="Your engineering team"
-                      onChange={(e) =>{
-                          const value = e.target.value;
-
-                          setFormValues((prev) => ({
-                            ...prev,
-                            organizationName: value,
-                          }));
-                          validateField("organizationName", value);
-                        }}
-                    className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                  />
-                  {fieldErrors.organizationName && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {fieldErrors.organizationName}
-                    </p>
-                  )}
-                </div>
-              </div>
 
               <div>
                 <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">
@@ -415,7 +378,6 @@ if (!response.ok) {
                     
                      onChange={(e) =>{
                           const value = e.target.value;
-
                           setFormValues((prev) => ({
                             ...prev,
                             password: value,

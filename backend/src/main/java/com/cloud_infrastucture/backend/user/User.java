@@ -23,6 +23,9 @@ public class User {
     private String email;
 
     @Column(nullable = false)
+    private boolean emailVerified = false;
+
+    @Column(nullable = false)
     private String password;
 
     @Column(nullable = false, updatable = false)
@@ -85,5 +88,13 @@ public class User {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isEmailVerified() {
+       return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 }
