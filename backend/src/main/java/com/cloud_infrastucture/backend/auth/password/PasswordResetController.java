@@ -3,6 +3,10 @@ package com.cloud_infrastucture.backend.auth.password;
 import com.cloud_infrastucture.backend.auth.dto.ForgotPasswordRequest;
 import com.cloud_infrastucture.backend.auth.dto.ForgotPasswordResponse;
 import com.cloud_infrastucture.backend.auth.dto.ResetPasswordRequest;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+
+import org.springframework.mail.javamail.MimeMessageHelper;
 
 import jakarta.validation.Valid;
 
@@ -25,7 +29,6 @@ public class PasswordResetController {
     public ResponseEntity<ForgotPasswordResponse> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
 
-                System.out.println("jesus is lord");
         passwordResetService.forgotPassword(request);
 
         return ResponseEntity.ok(

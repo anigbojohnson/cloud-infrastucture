@@ -1,9 +1,21 @@
+
 package com.cloud_infrastucture.backend.auth.password;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import jakarta.mail.MessagingException;
+import com.cloud_infrastucture.backend.exception.EmailSendingException;
+import jakarta.mail.internet.MimeMessage;
+
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.util.HtmlUtils;
 
 @Service
 public class PasswordResetEmailService {
@@ -26,23 +38,49 @@ public class PasswordResetEmailService {
                 + "/reset-password?token="
                 + token;
 
-        SimpleMailMessage message = new SimpleMailMessage();
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
 
-        message.setFrom(senderEmail);
-        message.setTo(recipient);
-        message.setSubject("Reset Your Cloud Infrastructure Account Password");
+            MimeMessageHelper helper = new MimeMessageHelper(
+                    message,
+                    true,
+                    StandardCharsets.UTF_8.name()
+            );
 
-        message.setText(
-            "Hello,\n\n"
-            + "We received a request to reset your password.\n\n"
-            + "Click the link below to create a new password:\n\n"
-            + resetLink
-            + "\n\nThis link expires in 15 minutes.\n\n"
-            + "If you did not request a password reset, you can ignore this email.\n\n"
-            + "Regards,\n"
-            + "Cloud Infrastructure Team"
+            helper.setFrom(senderEmail);
+            helper.setTo(recipient);
+            helper.setSubject("Reset Your Cloud Infrastructure Account Password");
+
+            String htmlContent = loadEmailTemplate(resetLink);
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+
+        } catch (MessagingException | IOException exception) {
+            throw new EmailSendingException(
+                    "Failed to send password reset email.",
+                    exception
+            );
+        }
+    }
+
+    private String loadEmailTemplate(String resetLink) throws IOException {
+
+        ClassPathResource resource = new ClassPathResource(
+                "templates/emails/password-reset.html"
         );
 
-        mailSender.send(message);
+        try (InputStream inputStream = resource.getInputStream()) {
+
+            String html = StreamUtils.copyToString(
+                    inputStream,
+                    StandardCharsets.UTF_8
+            );
+
+            String escapedLink = HtmlUtils.htmlEscape(resetLink);
+
+            return html.replace("{{resetLink}}", escapedLink);
+        }
     }
 }

@@ -7,9 +7,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.cloud_infrastucture.backend.exception.DuplicateEmailException;
+import com.cloud_infrastucture.backend.exception.EmailSendingException;
+
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.HashMap;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -41,29 +44,43 @@ public class GlobalExceptionHandler {
 
 
 
-@ExceptionHandler(DuplicateEmailException.class)
-public ResponseEntity<Map<String, String>> handleDuplicateEmail(
-        DuplicateEmailException exception) {
+        @ExceptionHandler(DuplicateEmailException.class)
+        public ResponseEntity<Map<String, String>> handleDuplicateEmail(
+                DuplicateEmailException exception) {
 
-    Map<String, String> response = new LinkedHashMap<>();
+        Map<String, String> response = new LinkedHashMap<>();
 
-    response.put("message", exception.getMessage());
+        response.put("message", exception.getMessage());
 
-    return ResponseEntity
-            .status(HttpStatus.CONFLICT)
-            .body(response);
-    }
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(response);
+        }
 
-@ExceptionHandler(EmailNotVerifiedException.class)
-public ResponseEntity<Map<String, String>> handleEmailNotVerified(
-        EmailNotVerifiedException exception) {
+        @ExceptionHandler(EmailNotVerifiedException.class)
+        public ResponseEntity<Map<String, String>> handleEmailNotVerified(
+                EmailNotVerifiedException exception) {
 
-    Map<String, String> response = new LinkedHashMap<>();
-    response.put("message", exception.getMessage());
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("message", exception.getMessage());
 
-    return ResponseEntity
-            .status(HttpStatus.FORBIDDEN)
-            .body(response);
-}
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(response);
+        }
+
+
+        @ExceptionHandler(EmailSendingException.class)
+        public ResponseEntity<Map<String, String>> handleEmailSendingException(
+                EmailSendingException exception) {
+
+        Map<String, String> response = new HashMap<>();
+
+        response.put("message", "Unable to send email at this time. Please try again later.");
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(response);
+        }
 
 }

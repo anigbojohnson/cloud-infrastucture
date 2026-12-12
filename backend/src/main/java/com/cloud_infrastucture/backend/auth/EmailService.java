@@ -2,9 +2,21 @@
 package com.cloud_infrastucture.backend.auth;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import com.cloud_infrastucture.backend.exception.EmailSendingException;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+
+import org.springframework.mail.javamail.MimeMessageHelper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.util.HtmlUtils;
 
 @Service
 public class EmailService {
@@ -21,26 +33,51 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
-    public void sendVerificationEmail(String recipient, String token) {
+    private String loadEmailTemplate(String verificationLink) throws IOException {
 
-        String verificationLink =
-                baseUrl + "/api/v1/auth/verify-email?token=" + token;
-
-        SimpleMailMessage message = new SimpleMailMessage();
-
-        message.setFrom(senderEmail);
-        message.setTo(recipient);
-        message.setSubject("Verify your Cloud Infrastructure account");
-
-        message.setText(
-                "Hello,\n\n" +
-                "Thank you for registering with Cloud Infrastructure.\n\n" +
-                "Please click the link below to verify your email address:\n\n" +
-                verificationLink + "\n\n" +
-                "This verification link expires after 24 hours.\n\n" +
-                "If you did not create this account, you can ignore this email."
+        ClassPathResource resource = new ClassPathResource(
+                "templates/emails/email-verification.html"
         );
 
-        mailSender.send(message);
+        try (InputStream inputStream = resource.getInputStream()) {
+
+            String html = StreamUtils.copyToString(
+                    inputStream,
+                    StandardCharsets.UTF_8
+            );
+
+            String escapedLink = HtmlUtils.htmlEscape(verificationLink);
+
+            return html.replace("{{verificationLink}}", escapedLink);
+        }
+    }
+
+    public void sendVerificationEmail(String recipient, String verificationLink) {
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+
+            MimeMessageHelper helper = new MimeMessageHelper(
+                    message,
+                    true,
+                    StandardCharsets.UTF_8.name()
+            );
+
+            helper.setFrom(senderEmail);
+            helper.setTo(recipient);
+            helper.setSubject("Verify your Cloud Infrastructure account");
+
+            String htmlContent = loadEmailTemplate(verificationLink);
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+
+        } catch (MessagingException | IOException exception) {
+            throw new EmailSendingException(
+                 "Failed to send verification email.",
+                exception
+            );
+        }
     }
 }
