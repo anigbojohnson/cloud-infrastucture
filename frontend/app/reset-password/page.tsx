@@ -4,11 +4,15 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function ResetPasswordForm() {
     const searchParams = useSearchParams();
+
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const token = searchParams.get("token");
 
@@ -19,6 +23,22 @@ function ResetPasswordForm() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
+    const passwordValid =
+    newPassword.length >= 8 &&
+    newPassword.length <= 72 &&
+    /[a-z]/.test(newPassword) &&
+    /[A-Z]/.test(newPassword) &&
+    /\d/.test(newPassword) &&
+    /[^A-Za-z0-9\s]/.test(newPassword) &&
+    !/\s/.test(newPassword);
+
+    const passwordsMatch =
+        newPassword === confirmPassword &&
+        confirmPassword.length > 0;
+
+    const isFormValid = passwordValid && passwordsMatch;
+    
+    
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -30,12 +50,14 @@ function ResetPasswordForm() {
             return;
         }
 
-        if (newPassword.length < 8) {
-            setError("Password must contain at least 8 characters.");
+        if (!passwordValid) {
+            setError(
+                "Password must be 8–72 characters and contain uppercase, lowercase, number and special characters, with no spaces."
+            );
             return;
         }
 
-        if (newPassword !== confirmPassword) {
+        if (!passwordsMatch) {
             setError("Passwords do not match.");
             return;
         }
@@ -65,9 +87,9 @@ function ResetPasswordForm() {
                 );
             }
 
-            setMessage(data.message);
             setNewPassword("");
             setConfirmPassword("");
+            setMessage("Your password has been successfully updated. You can now sign in using your new password.");
 
         } catch (err) {
             setError(
@@ -136,16 +158,48 @@ function ResetPasswordForm() {
                                 New Password
                             </label>
 
-                            <input
-                                id="newPassword"
-                                type="password"
-                                required
-                                minLength={8}
-                                value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                                placeholder="Enter new password"
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                            />
+                            <div className="relative">
+                                <input
+                                    id="newPassword"
+                                    type={showNewPassword ? "text" : "password"}
+                                    required
+                                    minLength={8}
+                                    maxLength={72}
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    placeholder="Enter new password"
+                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowNewPassword(!showNewPassword)}
+                                    className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                                    aria-label={showNewPassword ? "Hide password" : "Show password"}
+                                >
+                                    {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
+                            <div className="mt-3 space-y-1 text-xs text-gray-500">
+                                <p className={newPassword.length >= 8 ? "text-green-600" : ""}>
+                                    ✓ At least 8 characters
+                                </p>
+                                <p className={/[A-Z]/.test(newPassword) ? "text-green-600" : ""}>
+                                    ✓ One uppercase letter
+                                </p>
+                                <p className={/[a-z]/.test(newPassword) ? "text-green-600" : ""}>
+                                    ✓ One lowercase letter
+                                </p>
+                                <p className={/\d/.test(newPassword) ? "text-green-600" : ""}>
+                                    ✓ One number
+                                </p>
+                                <p className={/[^A-Za-z0-9\s]/.test(newPassword) ? "text-green-600" : ""}>
+                                    ✓ One special character
+                                </p>
+                                <p className={!/\s/.test(newPassword) && newPassword.length > 0 ? "text-green-600" : ""}>
+                                    ✓ No spaces
+                                </p>
+                            </div>
 
                         </div>
 
@@ -158,23 +212,35 @@ function ResetPasswordForm() {
                                 Confirm New Password
                             </label>
 
-                            <input
-                                id="confirmPassword"
-                                type="password"
-                                required
-                                minLength={8}
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="Confirm new password"
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                            />
+                            <div className="relative">
+                                <input
+                                    id="confirmPassword"
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    required
+                                    minLength={8}
+                                    maxLength={72}
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    placeholder="Confirm new password"
+                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                >
+                                    {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
 
                         </div>
 
                         <button
                             type="submit"
-                            disabled={loading || !!message}
-                            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                            disabled={loading || !isFormValid || !!message}
+                            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {loading ? "Resetting..." : "Reset Password"}
                         </button>

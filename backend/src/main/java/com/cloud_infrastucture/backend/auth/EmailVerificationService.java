@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.UUID;
 
-
 @Service
 public class EmailVerificationService {
 
@@ -110,4 +109,22 @@ public class EmailVerificationService {
         // Verification tokens can only be used once.
         tokenRepository.delete(verificationToken);
     }
+
+    private String hashToken(String token) {
+    try {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+        byte[] hashedBytes = digest.digest(
+            token.getBytes(StandardCharsets.UTF_8)
+        );
+
+        return Base64.getEncoder().encodeToString(hashedBytes);
+
+    } catch (NoSuchAlgorithmException exception) {
+        throw new IllegalStateException(
+            "Unable to process verification token.",
+            exception
+        );
+    }
+  }
 }

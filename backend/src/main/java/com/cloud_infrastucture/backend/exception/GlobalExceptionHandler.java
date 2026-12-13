@@ -72,13 +72,12 @@ public class GlobalExceptionHandler {
         }
 
 
-        @ExceptionHandler(EmailSendingException.class)
         public ResponseEntity<Map<String, String>> handleEmailSendingException(
                 EmailSendingException exception) {
 
         Map<String, String> response = new HashMap<>();
 
-        response.put("message", "Unable to send email at this time. Please try again later.");
+        response.put("message", exception.getMessage());
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)

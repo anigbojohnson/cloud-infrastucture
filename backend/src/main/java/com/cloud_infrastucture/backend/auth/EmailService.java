@@ -26,7 +26,7 @@ public class EmailService {
     @Value("${spring.mail.username}")
     private String senderEmail;
 
-    @Value("${app.verification.base-url:http://localhost:8080}")
+    @Value("${app.verification.base-url}")
     private String baseUrl;
 
     public EmailService(JavaMailSender mailSender) {
@@ -52,7 +52,7 @@ public class EmailService {
         }
     }
 
-    public void sendVerificationEmail(String recipient, String verificationLink) {
+    public void sendVerificationEmail(String recipient, String rawToken) {
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -67,6 +67,10 @@ public class EmailService {
             helper.setTo(recipient);
             helper.setSubject("Verify your Cloud Infrastructure account");
 
+            String verificationLink =
+                    baseUrl
+                    + "/api/v1/auth/verify-email?token="
+                    + rawToken;
             String htmlContent = loadEmailTemplate(verificationLink);
 
             helper.setText(htmlContent, true);
