@@ -7,6 +7,9 @@ import com.cloud_infrastucture.backend.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cloud_infrastucture.backend.exception.InvalidVerificationTokenException;
+import com.cloud_infrastucture.backend.exception.ExpiredVerificationTokenException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -68,13 +71,13 @@ public class EmailVerificationService {
         );
     }
 
-    @Transactional
-    public void verifyEmail(String rawToken) {
+        @Transactional
+        public void verifyEmail(String rawToken) {
 
         if (rawToken == null || rawToken.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Verification token is required."
-            );
+                throw new InvalidVerificationTokenException(
+                        "Verification token is required."
+                );
         }
 
         String hashedToken = hashToken(rawToken);
@@ -82,51 +85,29 @@ public class EmailVerificationService {
         EmailVerificationToken verificationToken =
                 tokenRepository.findByTokenHash(hashedToken)
                         .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Invalid or expired verification link."
+                                new InvalidVerificationTokenException(
+                                        "Invalid verification link."
                                 )
                         );
 
         if (verificationToken.getExpiresAt().isBefore(LocalDateTime.now())) {
 
-            tokenRepository.delete(verificationToken);
-
-            throw new IllegalArgumentException(
-                    "Your verification link has expired. Please register again if your account has been deleted."
-            );
+                throw new ExpiredVerificationTokenException(
+                        "Your verification link has expired. Please register again."
+                );
         }
 
         User user = verificationToken.getUser();
 
         if (user.isEmailVerified()) {
-            tokenRepository.delete(verificationToken);
-            return;
+                tokenRepository.delete(verificationToken);
+                return;
         }
 
         user.setEmailVerified(true);
         userRepository.save(user);
 
-        // A verification token can only be used once.
+        // Verification tokens can only be used once.
         tokenRepository.delete(verificationToken);
-    }
-
-    private String hashToken(String token) {
-
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-
-            byte[] hashedBytes = digest.digest(
-                    token.getBytes(StandardCharsets.UTF_8)
-            );
-
-            return Base64.getEncoder()
-                    .encodeToString(hashedBytes);
-
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(
-                    "Unable to process verification token.",
-                    exception
-            );
-        }
     }
 }

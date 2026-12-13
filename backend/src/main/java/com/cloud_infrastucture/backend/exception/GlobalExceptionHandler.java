@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.cloud_infrastucture.backend.exception.DuplicateEmailException;
 import com.cloud_infrastucture.backend.exception.EmailSendingException;
+import com.cloud_infrastucture.backend.exception.InvalidVerificationTokenException;
+import com.cloud_infrastucture.backend.exception.ExpiredVerificationTokenException;
 
 
 import java.util.LinkedHashMap;
@@ -83,4 +85,22 @@ public class GlobalExceptionHandler {
                 .body(response);
         }
 
+     @ExceptionHandler(InvalidVerificationTokenException.class)
+     public ResponseEntity<Map<String, String>> handleInvalidVerificationToken(
+                InvalidVerificationTokenException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("message", exception.getMessage()));
+     }
+
+
+     @ExceptionHandler(ExpiredVerificationTokenException.class)
+     public ResponseEntity<Map<String, String>> handleExpiredVerificationToken(
+                ExpiredVerificationTokenException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.GONE)
+                .body(Map.of("message", exception.getMessage()));
+      }
 }
