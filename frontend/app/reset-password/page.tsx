@@ -102,178 +102,209 @@ function ResetPasswordForm() {
         }
     };
 
-    return (
-        <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    
+return (
+    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
 
-            <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
 
-                <div className="mb-8 text-center">
+            {message ? (
 
-                    <h1 className="text-2xl font-bold text-gray-900">
-                        Reset Your Password
+                // SUCCESS SCREEN
+                <div className="text-center">
+
+                    <div className="mb-5 flex justify-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-green-700 text-green-700">
+                            <span className="text-3xl font-bold">✓</span>
+                        </div>
+                    </div>
+
+                    <h1 className="text-xl font-semibold text-gray-900">
+                        Password Reset Successful
                     </h1>
 
-                    <p className="mt-3 text-sm text-gray-600">
-                        Enter your new password below.
+                    <p className="mt-4 text-sm text-gray-600">
+                        Your password has been successfully updated.
+                        You can now sign in using your new password.
                     </p>
+
+                    <div className="mt-8">
+                        <Link
+                            href="/login"
+                            className="flex items-center justify-center gap-3 py-3 font-semibold text-gray-900 transition-colors hover:text-blue-600"
+                        >
+                            <span>←</span>
+                            Return to Login
+                        </Link>
+                    </div>
 
                 </div>
 
-                {message && (
-                    <div className="mb-5 rounded-lg bg-green-50 p-4 text-sm text-green-700">
-                        {message}
-                    </div>
-                )}
+            ) : (
 
-                {error && (
-                    <div className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-600">
-                        {error}
-                    </div>
-                )}
+                // RESET PASSWORD SCREEN
+                <>
 
-                {!token ? (
-                    <div className="text-center">
+                    <div className="mb-8 text-center">
 
-                        <p className="mb-5 text-sm text-red-600">
-                            Your password reset link is invalid or missing.
+                        <h1 className="text-2xl font-bold text-gray-900">
+                            Reset Your Password
+                        </h1>
+
+                        <p className="mt-3 text-sm text-gray-600">
+                            Enter your new password below.
                         </p>
 
-                        <Link
-                            href="/forgot-password"
-                            className="font-medium text-blue-600 hover:underline"
-                        >
-                            Request another reset link
-                        </Link>
-
                     </div>
-                ) : (
-                    <form onSubmit={handleSubmit}>
 
-                        <div className="mb-5">
+                    {error && (
+                        <div className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-600">
+                            {error}
+                        </div>
+                    )}
 
-                            <label
-                                htmlFor="newPassword"
-                                className="mb-2 block text-sm font-medium text-gray-700"
+                    {!token ? (
+
+                        <div className="text-center">
+
+                            <p className="mb-5 text-sm text-red-600">
+                                Your password reset link is invalid or missing.
+                            </p>
+
+                            <Link
+                                href="/forgot-password"
+                                className="font-medium text-blue-600 hover:underline"
                             >
-                                New Password
-                            </label>
-
-                            <div className="relative">
-                                <input
-                                    id="newPassword"
-                                    type={showNewPassword ? "text" : "password"}
-                                    required
-                                    minLength={8}
-                                    maxLength={72}
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    placeholder="Enter new password"
-                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                />
-
-                                <button
-                                    type="button"
-                                    onClick={() => setShowNewPassword(!showNewPassword)}
-                                    className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
-                                    aria-label={showNewPassword ? "Hide password" : "Show password"}
-                                >
-                                    {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                                </button>
-                            </div>
-                            <div className="mt-3 space-y-1 text-xs text-gray-500">
-                                <p className={newPassword.length >= 8 ? "text-green-600" : ""}>
-                                    ✓ At least 8 characters
-                                </p>
-                                <p className={/[A-Z]/.test(newPassword) ? "text-green-600" : ""}>
-                                    ✓ One uppercase letter
-                                </p>
-                                <p className={/[a-z]/.test(newPassword) ? "text-green-600" : ""}>
-                                    ✓ One lowercase letter
-                                </p>
-                                <p className={/\d/.test(newPassword) ? "text-green-600" : ""}>
-                                    ✓ One number
-                                </p>
-                                <p className={/[^A-Za-z0-9\s]/.test(newPassword) ? "text-green-600" : ""}>
-                                    ✓ One special character
-                                </p>
-                                <p className={!/\s/.test(newPassword) && newPassword.length > 0 ? "text-green-600" : ""}>
-                                    ✓ No spaces
-                                </p>
-                            </div>
+                                Request another reset link
+                            </Link>
 
                         </div>
 
-                        <div className="mb-6">
+                    ) : (
 
-                            <label
-                                htmlFor="confirmPassword"
-                                className="mb-2 block text-sm font-medium text-gray-700"
-                            >
-                                Confirm New Password
-                            </label>
+                        <form onSubmit={handleSubmit}>
 
-                            <div className="relative">
-                                <input
-                                    id="confirmPassword"
-                                    type={showConfirmPassword ? "text" : "password"}
-                                    required
-                                    minLength={8}
-                                    maxLength={72}
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    placeholder="Confirm new password"
-                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                />
+                            <div className="mb-5">
 
-                                <button
-                                    type="button"
-                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
-                                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                <label
+                                    htmlFor="newPassword"
+                                    className="mb-2 block text-sm font-medium text-gray-700"
                                 >
-                                    {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                                </button>
+                                    New Password
+                                </label>
+
+                                <div className="relative">
+                                    <input
+                                        id="newPassword"
+                                        type={showNewPassword ? "text" : "password"}
+                                        required
+                                        minLength={8}
+                                        maxLength={72}
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        placeholder="Enter new password"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowNewPassword(!showNewPassword)}
+                                        className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                                        aria-label={showNewPassword ? "Hide password" : "Show password"}
+                                    >
+                                        {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                    </button>
+                                </div>
+
+                                <div className="mt-3 space-y-1 text-xs text-gray-500">
+                                    <p className={newPassword.length >= 8 ? "text-green-600" : ""}>
+                                        ✓ At least 8 characters
+                                    </p>
+                                    <p className={/[A-Z]/.test(newPassword) ? "text-green-600" : ""}>
+                                        ✓ One uppercase letter
+                                    </p>
+                                    <p className={/[a-z]/.test(newPassword) ? "text-green-600" : ""}>
+                                        ✓ One lowercase letter
+                                    </p>
+                                    <p className={/\d/.test(newPassword) ? "text-green-600" : ""}>
+                                        ✓ One number
+                                    </p>
+                                    <p className={/[^A-Za-z0-9\s]/.test(newPassword) ? "text-green-600" : ""}>
+                                        ✓ One special character
+                                    </p>
+                                    <p className={!/\s/.test(newPassword) && newPassword.length > 0 ? "text-green-600" : ""}>
+                                        ✓ No spaces
+                                    </p>
+                                </div>
+
                             </div>
 
+                            <div className="mb-6">
+
+                                <label
+                                    htmlFor="confirmPassword"
+                                    className="mb-2 block text-sm font-medium text-gray-700"
+                                >
+                                    Confirm New Password
+                                </label>
+
+                                <div className="relative">
+                                    <input
+                                        id="confirmPassword"
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        required
+                                        minLength={8}
+                                        maxLength={72}
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        placeholder="Confirm new password"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                                        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                    >
+                                        {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                    </button>
+                                </div>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={loading || !isFormValid}
+                                className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {loading ? "Resetting..." : "Reset Password"}
+                            </button>
+
+                        </form>
+
+                    )}
+
+                    {token && (
+                        <div className="mt-6 text-center">
+                            <Link
+                                href="/login"
+                                className="text-sm font-medium text-blue-600 hover:underline"
+                            >
+                                Back to Login
+                            </Link>
                         </div>
+                    )}
 
-                        <button
-                            type="submit"
-                            disabled={loading || !isFormValid || !!message}
-                            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {loading ? "Resetting..." : "Reset Password"}
-                        </button>
+                </>
 
-                    </form>
-                )}
+            )}
 
-                {message && (
-                    <div className="mt-6 text-center">
-                        <Link
-                            href="/login"
-                            className="font-medium text-blue-600 hover:underline"
-                        >
-                            Continue to Login
-                        </Link>
-                    </div>
-                )}
+        </div>
 
-                {!message && token && (
-                    <div className="mt-6 text-center">
-                        <Link
-                            href="/login"
-                            className="text-sm font-medium text-blue-600 hover:underline"
-                        >
-                            Back to Login
-                        </Link>
-                    </div>
-                )}
+    </main>
+);
 
-            </div>
-
-        </main>
-    );
 }
 
 export default function ResetPasswordPage() {

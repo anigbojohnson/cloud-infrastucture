@@ -14,18 +14,27 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+
+
 const isFormValid = (
   firstName: string,
   lastName: string,
   email: string,
   password: string
 ) => {
+      const passwordValid =
+              password.length >= 8 &&
+              password.length <= 72 &&
+              /[a-z]/.test(password) &&
+              /[A-Z]/.test(password) &&
+              /\d/.test(password) &&
+              /[^A-Za-z0-9\s]/.test(password) &&
+              !/\s/.test(password);
   return (
     firstName.trim().length > 0 &&
     lastName.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
-    password.length >= 8 &&
-    password.length <= 72 
+   passwordValid 
   );
 };
 
@@ -79,13 +88,7 @@ const validateField = (name: string, value: string) => {
       }
       break;
 
-    case "password":
-      if (!value) {
-        message = "Password is required";
-      } else if (value.length < 8 || value.length > 72) {
-        message = "Password must be between 8 and 72 characters";
-      }
-      break;
+
 
   }
 
@@ -158,7 +161,6 @@ if (!response.ok) {
 
     if (Object.keys(extractedFieldErrors).length > 0) {
       setFieldErrors(extractedFieldErrors);
-      console.log("Extracted field errors fieldErrors organizationName :", fieldErrors.organizationName);
 
       setError("");
     } else {
@@ -375,24 +377,18 @@ if (!response.ok) {
                     name="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Create a password"
-                    
-                     onChange={(e) =>{
-                          const value = e.target.value;
-                          setFormValues((prev) => ({
-                            ...prev,
-                            password: value,
-                          }));
-                          validateField("password", value);
-                        }}
+                    value={formValues.password}
+                    onChange={(e) =>
+                      setFormValues((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
                     minLength={8}
                     autoComplete="new-password"
                     className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-12 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                   />
-                  {fieldErrors.password && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {fieldErrors.password}
-                    </p>
-                  )}
+    
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
@@ -401,10 +397,32 @@ if (!response.ok) {
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {fieldErrors.password}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-1.5 text-xs text-slate-400">
-                  Use at least 8 characters.
-                </p>
+                    <div className="mt-3 space-y-1 text-xs text-gray-500">
+                        <p className={formValues.password.length >= 8 ? "text-green-600" : ""}>
+                            ✓ At least 8 characters
+                        </p>
+                        <p className={/[A-Z]/.test(formValues.password) ? "text-green-600" : ""}>
+                            ✓ One uppercase letter
+                        </p>
+                        <p className={/[a-z]/.test(formValues.password) ? "text-green-600" : ""}>
+                            ✓ One lowercase letter
+                        </p>
+                        <p className={/\d/.test(formValues.password) ? "text-green-600" : ""}>
+                            ✓ One number
+                        </p>
+                        <p className={/[^A-Za-z0-9\s]/.test(formValues.password) ? "text-green-600" : ""}>
+                            ✓ One special character
+                        </p>
+                        <p className={!/\s/.test(formValues.password) && formValues.password.length > 0 ? "text-green-600" : ""}>
+                            ✓ No spaces
+                        </p>
+                    </div>
               </div>
 
                 <button

@@ -74,7 +74,8 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/v1/auth/verify-email"
+                    "/api/v1/auth/verify-email",
+                    "/api/v1/health"
                 ).permitAll()
 
                 .anyRequest().authenticated()

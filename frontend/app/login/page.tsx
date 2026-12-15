@@ -1,9 +1,6 @@
 "use client";
 
-"use client";
-
 import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Cloud,
@@ -15,7 +12,10 @@ import {
   Zap,
   CheckCircle2
 } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
 
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -23,6 +23,98 @@ function LoginForm() {
 
   const emailVerified = searchParams.get("verified") === "true";
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const router = useRouter();
+
+  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    setError("");
+
+    if (!email.trim() || !password) {
+        setError("Please enter your email address and password.");
+        return;
+    }
+
+    setLoading(true);
+
+    try {
+        const response = await fetch(`${API_URL}/api/v1/auth/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                email: email.trim(),
+                password: password,
+            }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to log in. Please check your credentials."
+            );
+        }
+
+        // Check that the backend returned an access token.
+        if (!data.accessToken) {
+            throw new Error("Login successful, but no access token was returned.");
+        }
+
+        localStorage.setItem("accessToken",data.accessToken);
+
+          // STEP 4: Retrieve the authenticated user's profile.
+        const profileResponse = await fetch(
+            `${API_URL}/api/v1/auth/me`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${data.accessToken}`,
+                    "Content-Type": "application/json",
+                },
+            }
+        );
+
+        const profileData = await profileResponse.json().catch(() => ({}));
+
+        if (!profileResponse.ok) {
+            throw new Error(
+                profileData.message || "Unable to retrieve your account information."
+            );
+        }
+
+        const memberships = profileData.memberships;
+
+        if (!Array.isArray(memberships)) {
+            throw new Error("Unable to determine your organization membership.");
+        }
+
+        setPassword("");
+
+        // STEP 6: Redirect based on organization membership.
+        if (memberships.length === 0) {
+            router.replace("/onboarding/organization");
+        } else {
+            router.replace("/dashboard");
+        }
+
+    } catch (err) {
+        setError(
+            err instanceof Error
+                ? err.message
+                : "Something went wrong. Please try again."
+        );
+    } finally {
+        setLoading(false);
+    }
+};
 
   return (
     <main className="auth-background auth-grid flex min-h-screen items-center justify-center px-5 py-10">
@@ -107,10 +199,7 @@ function LoginForm() {
 
             <form
               className="mt-9 space-y-5"
-              onSubmit={(event) => {
-                event.preventDefault();
-                alert("Login API integration is our next step.");
-              }}
+              onSubmit={handleLogin}
             >
               <div>
                 <label
@@ -125,12 +214,14 @@ function LoginForm() {
                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                   />
                   <input
-                    id="email"
-                    type="email"
-                    placeholder="you@company.com"
-                    required
-                    autoComplete="email"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                      id="email"
+                      type="email"
+                      placeholder="you@company.com"
+                      required
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                   />
                 </div>
               </div>
@@ -157,12 +248,14 @@ function LoginForm() {
                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                   />
                   <input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    required
-                    autoComplete="current-password"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-12 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter your password"
+                      required
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-12 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                   />
                   <button
                     type="button"
@@ -174,13 +267,21 @@ function LoginForm() {
                   </button>
                 </div>
               </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
-              >
-                Sign in
-              </button>
+                {error && (
+                      <div
+                          role="alert"
+                          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                      >
+                          {error}
+                      </div>
+                  )}
+                <button
+                    type="submit"
+                    disabled={loading || !email.trim() || !password}
+                    className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    {loading ? "Signing in..." : "Sign in"}
+                </button>
             </form>
 
             <p className="mt-8 text-center text-sm text-slate-500">
