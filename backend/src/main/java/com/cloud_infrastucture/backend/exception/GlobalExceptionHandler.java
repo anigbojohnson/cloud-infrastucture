@@ -10,7 +10,7 @@ import com.cloud_infrastucture.backend.exception.DuplicateEmailException;
 import com.cloud_infrastucture.backend.exception.EmailSendingException;
 import com.cloud_infrastucture.backend.exception.InvalidVerificationTokenException;
 import com.cloud_infrastucture.backend.exception.ExpiredVerificationTokenException;
-
+import com.cloud_infrastucture.backend.exception.ExpiredInvitationException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -71,7 +71,7 @@ public class GlobalExceptionHandler {
                 .body(response);
         }
 
-
+@ExceptionHandler(EmailSendingException.class)
         public ResponseEntity<Map<String, String>> handleEmailSendingException(
                 EmailSendingException exception) {
 
@@ -102,4 +102,27 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.GONE)
                 .body(Map.of("message", exception.getMessage()));
       }
+
+      @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<Map<String, String>> handleIllegalArgument(
+                IllegalArgumentException exception) {
+
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("message", exception.getMessage());
+
+        return ResponseEntity
+                .badRequest()
+                .body(response);
+        }
+
+        @ExceptionHandler(ExpiredInvitationException.class)
+        public ResponseEntity<Map<String, String>> handleExpiredInvitation(
+                ExpiredInvitationException exception
+        ) {
+
+        return ResponseEntity
+                .status(HttpStatus.GONE)
+                .body(Map.of("message", exception.getMessage()));
+        }
+
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OrganizationSwitcher from "@/components/organizations/OrganizationSwitcher";
 import {
   Activity,
   Bell,
@@ -77,18 +78,11 @@ export default function DashboardPage() {
         </div>
 
         <div className="px-5 py-6">
-          <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-            Workspace
-          </p>
-          <div className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-800/60 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold">
-              JC
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">Johnson Cloud Engineering</p>
-              <p className="mt-0.5 text-xs text-slate-400">OWNER</p>
-            </div>
-          </div>
+            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                Workspace
+            </p>
+
+            <OrganizationSwitcher />
         </div>
 
         <nav className="flex-1 space-y-1 px-4">

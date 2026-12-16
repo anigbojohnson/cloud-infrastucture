@@ -59,6 +59,11 @@ export default function OrganizationOnboardingPage() {
                     data = null;
                 }
             }
+            if (response.status === 401) {
+                localStorage.removeItem("accessToken");
+                router.replace("/login");
+                return;
+            }
             if (!response.ok) {
                 throw new Error(
                     data?.message || responseText || "Unable to create organization."

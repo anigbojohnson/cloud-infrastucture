@@ -17,4 +17,5 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     List<User> findByEmailVerifiedFalseAndCreatedAtBefore(
             LocalDateTime cutoff
     );
+    Optional<User> findByEmailIgnoreCase(String email);
 }
