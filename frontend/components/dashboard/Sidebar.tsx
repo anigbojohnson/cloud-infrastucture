@@ -22,42 +22,47 @@ export default function Sidebar() {
     const pathname = usePathname();
 
     const organizationMatch = pathname.match(
-           /^\/dashboard\/organizations\/([^/]+)/
-        );
+        /^\/dashboard\/organizations\/([^/]+)/
+    );
 
     const organizationId = organizationMatch?.[1];
-    
+
     const organizationBaseUrl = organizationId
-    ? `/dashboard/organizations/${organizationId}`
-    : "/dashboard";
+        ? `/dashboard/organizations/${organizationId}`
+        : "/dashboard";
 
     const navigation = [
-    {
-        label: "Overview",
-        icon: LayoutDashboard,
-        href: organizationBaseUrl,
-    },
-    {
-        label: "Infrastructure",
-        icon: Cloud,
-        href: `${organizationBaseUrl}/infrastructure`,
-    },
-    {
-        label: "Resources",
-        icon: Boxes,
-        href: `${organizationBaseUrl}/resources`,
-    },
-    {
-        label: "Monitoring",
-        icon: Gauge,
-        href: `${organizationBaseUrl}/monitoring`,
-    },
-    {
-        label: "Team members",
-        icon: Users,
-        href: `${organizationBaseUrl}/members`,
-    },
-];
+        {
+            label: "Overview",
+            icon: LayoutDashboard,
+            href: organizationBaseUrl,
+            disabled: false,
+        },
+        {
+            label: "Infrastructure",
+            icon: Cloud,
+            href: `${organizationBaseUrl}/infrastructure`,
+            disabled: !organizationId,
+        },
+        {
+            label: "Resources",
+            icon: Boxes,
+            href: `${organizationBaseUrl}/resources`,
+            disabled: !organizationId,
+        },
+        {
+            label: "Monitoring",
+            icon: Gauge,
+            href: `${organizationBaseUrl}/monitoring`,
+            disabled: !organizationId,
+        },
+        {
+            label: "Team members",
+            icon: Users,
+            href: `${organizationBaseUrl}/members`,
+            disabled: !organizationId,
+        },
+    ];
 
     return (
         <aside className="dashboard-sidebar sidebar fixed inset-y-0 left-0 z-20 flex w-64 flex-col text-white">
@@ -99,8 +104,21 @@ export default function Sidebar() {
                     return (
                         <Link
                             key={item.label}
-                            href={item.href}
-                            className={`sidebar-link ${isActive ? "active" : ""}`}
+                            href={item.disabled ? "/dashboard" : item.href}
+                            aria-disabled={item.disabled}
+                            tabIndex={item.disabled ? -1 : 0}
+                            onClick={(event) => {
+                                if (item.disabled) {
+                                    event.preventDefault();
+                                }
+                            }}
+                            className={`sidebar-link ${
+                                item.disabled
+                                    ? "cursor-not-allowed opacity-40"
+                                    : isActive
+                                        ? "active"
+                                        : ""
+                            }`}
                         >
                             <Icon size={18} />
                             {item.label}

@@ -1,7 +1,7 @@
+import { apiRequest } from "./apiRequest";
 
 const API_BASE_URL = "http://localhost:8080/api/v1";
 
-// Represents the details of an organization.
 export interface Organization {
     organizationId: string;
     name: string;
@@ -9,21 +9,14 @@ export interface Organization {
     role: "OWNER" | "ADMIN" | "DEVOPS_ENGINEER" | "DEVELOPER" | "VIEWER";
 }
 
-// Retrieves a specific organization.
 export async function getOrganization(
-    organizationId: string,
-    token: string
+    organizationId: string
 ): Promise<Organization> {
 
-    const response = await fetch(
+    const response = await apiRequest(
         `${API_BASE_URL}/organizations/${organizationId}`,
         {
             method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-            },
-            cache: "no-store",
         }
     );
 

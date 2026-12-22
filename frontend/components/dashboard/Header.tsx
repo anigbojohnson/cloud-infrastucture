@@ -4,6 +4,10 @@ import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
 import { useUserProfile } from "@/context/UserProfileContext";
 
+import { useState } from "react";
+import { LogOut, ChevronDown } from "lucide-react";
+import { logout } from "@/lib/auth/logout";
+
 
 const pageTitles: Record<string, string> = {
     "/dashboard": "Dashboard",
@@ -25,6 +29,8 @@ export default function Header() {
     const initials = profile?.firstName
         ? profile.firstName.charAt(0).toUpperCase()
         : "U";
+
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     return (
         <header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8">
@@ -63,10 +69,44 @@ export default function Header() {
                             {profile?.memberships?.[0]?.role ?? ""}
                         </p>
                     </div>
+                        <div className="relative">
+                            <button
+                                type="button"
+                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                aria-label="Open account menu"
+                                aria-expanded={isDropdownOpen}
+                                className="flex items-center gap-3 rounded-lg p-1.5 hover:bg-slate-100"
+                            >
 
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                        {initials}
-                    </div>
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                                    {initials}
+                                </div>
+
+                                <ChevronDown
+                                    size={20}
+                                    className={`text-slate-700 transition-transform ${
+                                        isDropdownOpen ? "rotate-180" : ""
+                                    }`}
+                                />
+                            </button>
+
+                            {isDropdownOpen && (
+                                <div className="absolute right-0 z-50 mt-3 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsDropdownOpen(false);
+                                            logout();
+                                        }}
+                                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                                    >
+                                        <LogOut size={18} />
+                                        Log out
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    
                 </div>
             </div>
         </header>

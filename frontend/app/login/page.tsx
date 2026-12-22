@@ -101,25 +101,63 @@ function LoginForm() {
         setPassword("");
 
       // Retrieve the invitation destination.
-      const pendingReturnTo =
-          returnTo || localStorage.getItem("pendingReturnTo");
 
-        // Validate the destination before redirecting.
-        if (
-            pendingReturnTo &&
-            pendingReturnTo.startsWith("/") &&
-            !pendingReturnTo.startsWith("//") &&
-            !pendingReturnTo.includes("\\")
-        ) {
-            localStorage.removeItem("pendingReturnTo");
-            router.replace(pendingReturnTo);
+// Check whether a redirect destination is a safe local URL.
+const isSafeLocalPath = (path: string | null): path is string => {
+    return Boolean(
+        path &&
+        path.startsWith("/") &&
+        !path.startsWith("//") &&
+        !path.includes("\\")
+    );
+};
 
-        } else if (memberships.length === 0) {
-            router.replace("/onboarding/organization");
+          // 1. Prioritise invitation destinations.
+          const pendingReturnTo =
+              returnTo || localStorage.getItem("pendingReturnTo");
 
+          if (isSafeLocalPath(pendingReturnTo)) {
+              localStorage.removeItem("pendingReturnTo");
+              router.replace(pendingReturnTo);
+
+          // 2. Users without an organisation go to onboarding.
+          } else if (memberships.length === 0) {
+              router.replace("/onboarding/organization");
+
+          // 3. Restore the last visited dashboard page.
+          } else {
+              const lastVisitedPage = localStorage.getItem("lastVisitedPage");
+
+            if (
+                isSafeLocalPath(lastVisitedPage) &&
+                (lastVisitedPage === "/dashboard" ||
+                    lastVisitedPage.startsWith("/dashboard/"))
+            ) {
+                // Check whether the page belongs to an organisation.
+                const organizationMatch = lastVisitedPage.match(
+                    /^\/dashboard\/organizations\/([^/]+)/
+                );
+
+        if (organizationMatch) {
+            const organizationId = organizationMatch[1];
+
+            const belongsToOrganization = memberships.some(
+                (membership: { organizationId: string }) =>
+                    membership.organizationId === organizationId
+            );
+
+            if (belongsToOrganization) {
+                router.replace(lastVisitedPage);
+            } else {
+                router.replace("/dashboard");
+            }
         } else {
-            router.replace("/dashboard");
+            router.replace(lastVisitedPage);
         }
+    } else {
+        router.replace("/dashboard");
+    }
+}
 
     } catch (err) {
         setError(

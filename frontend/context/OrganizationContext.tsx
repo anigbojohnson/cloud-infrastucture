@@ -68,10 +68,7 @@ export function OrganizationProvider({
                     setToken(accessToken);
                 }
 
-                const organizationDetails = await getOrganization(
-                    organizationId,
-                    accessToken
-                );
+                const organizationDetails = await getOrganization(organizationId);
 
                 if (active) {
                     setOrganization(organizationDetails);

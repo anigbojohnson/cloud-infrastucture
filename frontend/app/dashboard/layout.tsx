@@ -4,6 +4,7 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
 import Footer from "@/components/dashboard/Footer";
 import { UserProfileProvider } from "@/context/UserProfileContext";
+import LastVisitedPageTracker from "@/components/dashboard/LastVisitedPageTracker";
 
 interface DashboardLayoutProps {
     children: React.ReactNode;
@@ -14,6 +15,7 @@ export default function DashboardLayout({
 }: DashboardLayoutProps) {
     return (
         <UserProfileProvider>
+            <LastVisitedPageTracker />
             <main className="min-h-screen bg-slate-50">
                 <Suspense
                     fallback={
