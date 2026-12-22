@@ -9,5 +9,6 @@ import java.util.UUID;
 public record ProfileResponse(
         UUID userId,
         String email,
+        String firstName,
         List<AuthenticatedUserPrincipal.OrganizationMembership> memberships
 ) {}

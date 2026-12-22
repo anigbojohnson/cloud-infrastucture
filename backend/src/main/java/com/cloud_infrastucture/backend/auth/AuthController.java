@@ -20,12 +20,18 @@ import jakarta.validation.Valid;
 import java.util.Map;
 import java.net.URI;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.util.UriComponentsBuilder;
+
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final UserService userService;
     private final EmailVerificationService emailVerificationService;
+
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
 
     public AuthController(
             UserService userService,
@@ -61,26 +67,70 @@ public class AuthController {
         AuthenticatedUserPrincipal principal =
                 AuthenticatedUser.getPrincipal();
 
+                
         ProfileResponse response = new ProfileResponse(
                 principal.userId(),
                 principal.email(),
+                principal.firstName(),
                 principal.memberships()
         );
 
+        System.out.println("user profile: " + response);
         return ResponseEntity.ok(response);
     }
 
+
+
+
     @GetMapping("/verify-email")
-    public ResponseEntity<String> verifyEmail(
-            @RequestParam String token) {
+    public ResponseEntity<Void> verifyEmail(
+            @RequestParam String token,
+            @RequestParam(required = false) String returnTo) {
 
         emailVerificationService.verifyEmail(token);
-        URI loginUri = URI.create(
-            "http://localhost:3000/login?verified=true"
-        );
+
+        UriComponentsBuilder loginUri =
+                UriComponentsBuilder
+                        .fromUriString(frontendUrl.replaceAll("/+$", ""))
+                        .path("/login")
+                        .queryParam("verified", "true");
+
+        if (isSafeReturnTo(returnTo)) {
+            loginUri.queryParam("returnTo", returnTo);
+        }
+
+        URI redirectUri = loginUri
+                .build()
+                .encode()
+                .toUri();
+
         return ResponseEntity
-            .status(HttpStatus.FOUND)
-            .location(loginUri)
-            .build();
+                .status(HttpStatus.FOUND)
+                .location(redirectUri)
+                .build();
     }
+
+    private boolean isSafeReturnTo(String returnTo) {
+
+        if (returnTo == null || returnTo.isBlank()) {
+            return false;
+        }
+
+        try {
+            URI destination = URI.create(returnTo);
+
+            return !destination.isAbsolute()
+                    && destination.getRawAuthority() == null
+                    && destination.getRawFragment() == null
+                    && "/invitations/accept".equals(destination.getPath())
+                    && !returnTo.startsWith("//")
+                    && !returnTo.contains("\\")
+                    && !returnTo.contains("\r")
+                    && !returnTo.contains("\n");
+
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
+    }
+
 }

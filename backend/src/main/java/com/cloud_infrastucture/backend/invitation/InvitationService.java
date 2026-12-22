@@ -73,8 +73,7 @@ public class InvitationService {
 
         String email = request.email().trim().toLowerCase();
 
-        if (!email.matches("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$"
-                .toUpperCase())) {
+        if (!email.matches("(?i)^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$")) {
 
             throw new IllegalArgumentException(
                     "Please provide a valid email address."

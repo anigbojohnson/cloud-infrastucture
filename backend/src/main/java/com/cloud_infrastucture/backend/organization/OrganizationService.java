@@ -10,6 +10,7 @@ import com.cloud_infrastucture.backend.organization.dto.OrganizationResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 @Service
 public class OrganizationService {
@@ -92,6 +93,41 @@ public class OrganizationService {
         membership.setRole(OrganizationRole.OWNER);
 
         memberRepository.save(membership);
+
+        return new OrganizationResponse(
+                organization.getId(),
+                organization.getName(),
+                organization.getSlug(),
+                membership.getRole()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public OrganizationResponse getOrganization(
+            java.util.UUID organizationId,
+            Authentication authentication) {
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal()
+                        instanceof AuthenticatedUserPrincipal principal)) {
+
+            throw new IllegalArgumentException(
+                    "Authenticated user is required."
+            );
+        }
+
+        OrganizationMember membership =
+                memberRepository.findByUser_IdAndOrganization_Id(
+                        principal.userId(),
+                        organizationId
+                ).orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Organization not found or you do not have access."
+                        )
+                );
+
+        Organization organization = membership.getOrganization();
 
         return new OrganizationResponse(
                 organization.getId(),

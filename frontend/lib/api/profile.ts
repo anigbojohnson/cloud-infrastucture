@@ -12,6 +12,7 @@ export interface OrganizationMembership {
 // Represents the response from GET /api/v1/auth/me.
 export interface UserProfile {
     userId: string;
+    firstName: string;
     email: string;
     memberships: OrganizationMembership[];
 }

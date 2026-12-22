@@ -15,6 +15,41 @@ export interface CreateInvitationRequest {
     role: Invitation["role"];
 }
 
+
+export async function acceptInvitation(
+    token: string,
+    accessToken: string
+): Promise<void> {
+    const response = await fetch(
+        `${API_BASE_URL}/invitations/accept`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ token }),
+        }
+    );
+
+    if (!response.ok) {
+        const responseText = await response.text();
+
+        let message = "Unable to accept this invitation.";
+
+        try {
+            const data = JSON.parse(responseText);
+            message = data.message || message;
+        } catch {
+            if (responseText) {
+                message = responseText;
+            }
+        }
+
+        throw new Error(message);
+    }
+}
+
 export async function getInvitations(
     organizationId: string,
     token: string

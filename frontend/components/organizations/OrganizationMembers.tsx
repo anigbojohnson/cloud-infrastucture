@@ -106,7 +106,7 @@ export default function OrganizationMembers({
     }
 
     return (
-        <div className="space-y-6">
+        <div className="mx-auto w-full max-w-5xl space-y-6">
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -130,12 +130,14 @@ export default function OrganizationMembers({
             </div>
 
             {showInviteForm && (
-                <InviteMemberForm
-                    organizationId={organizationId}
-                    token={token}
-                    onInvitationSent={handleInvitationSent}
-                    onCancel={() => setShowInviteForm(false)}
-                />
+                <div className="w-full">
+                    <InviteMemberForm
+                        organizationId={organizationId}
+                        token={token}
+                        onInvitationSent={handleInvitationSent}
+                        onCancel={() => setShowInviteForm(false)}
+                    />
+                </div>
             )}
 
             {error && (
@@ -144,7 +146,7 @@ export default function OrganizationMembers({
                 </div>
             )}
 
-            <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+            <div className="w-full overflow-x-auto rounded-xl border border-gray-200 bg-white">
 
                 <div className="border-b border-gray-200 px-6 py-4">
                     <h2 className="font-semibold text-gray-900">

@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
         response.put("message", exception.getMessage());
 
         return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(response);
         }
 

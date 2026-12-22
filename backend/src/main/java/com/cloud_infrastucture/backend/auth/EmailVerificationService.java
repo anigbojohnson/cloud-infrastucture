@@ -38,7 +38,7 @@ public class EmailVerificationService {
     }
 
     @Transactional
-    public void sendVerificationEmail(User user) {
+    public void sendVerificationEmail(User user, String returnTo) {
 
         // Remove any previous verification token for this user.
         
@@ -66,7 +66,8 @@ public class EmailVerificationService {
         // Send the original token to the user's email.
         emailService.sendVerificationEmail(
                 user.getEmail(),
-                rawToken
+                rawToken,
+                returnTo
         );
     }
 

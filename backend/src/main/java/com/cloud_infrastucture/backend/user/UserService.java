@@ -70,7 +70,10 @@ public class UserService {
         }
 
         // Generate token and send verification email.
-        emailVerificationService.sendVerificationEmail(savedUser);
+        emailVerificationService.sendVerificationEmail(
+                savedUser,
+                request.returnTo()
+        );
 
         return new RegisterResponse(
                 savedUser.getId(),
@@ -128,13 +131,6 @@ public class UserService {
         }
 
 
-        public void resendVerificationEmail(String email) {
 
-            String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
-
-            userRepository.findByEmail(normalizedEmail)
-                .filter(user -> !user.isEmailVerified())
-                .ifPresent(emailVerificationService::sendVerificationEmail);
-        }
 
 }

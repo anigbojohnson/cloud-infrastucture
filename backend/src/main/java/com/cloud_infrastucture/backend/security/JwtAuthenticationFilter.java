@@ -16,11 +16,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserAuthenticationService userAuthenticationService;
+
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
@@ -79,12 +81,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
-            }
-
+                        
+                }
+        
         } catch (Exception exception) {
             SecurityContextHolder.clearContext();
+
         }
 
         filterChain.doFilter(request, response);
     }
 }
+   
+

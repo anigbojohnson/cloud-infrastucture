@@ -43,6 +43,7 @@ public class UserAuthenticationService {
         return new AuthenticatedUserPrincipal(
                 user.getId(),
                 user.getEmail(),
+                user.getFirstName(),
                 memberships
         );
     }

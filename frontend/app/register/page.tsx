@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Cloud,
   Eye,
@@ -39,8 +39,12 @@ const isFormValid = (
 };
 
 
-export default function RegisterPage() {
+function  RegisterForm() {
 const router = useRouter();
+
+const searchParams = useSearchParams();
+
+
 
 const [formValues, setFormValues] = useState({
   firstName: "",
@@ -49,11 +53,29 @@ const [formValues, setFormValues] = useState({
   password: "",
 });
 
+
+useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const destination = params.get("returnTo");
+
+    if (
+        destination &&
+        destination.startsWith("/") &&
+        !destination.startsWith("//") &&
+        !destination.includes("\\")
+    ) {
+        setReturnTo(destination);
+
+        // Preserve the invitation while email verification is pending.
+        localStorage.setItem("pendingReturnTo", destination);
+    }
+}, []);
+
 const formIsValid = isFormValid(
   formValues.firstName,
   formValues.lastName,
   formValues.email,
-  formValues.password,
+  formValues.password
 );
 
 const [showPassword, setShowPassword] = useState(false);
@@ -61,8 +83,7 @@ const [isLoading, setIsLoading] = useState(false);
 const [error, setError] = useState("");
 const [success, setSuccess] = useState(false);
 const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-
+const [returnTo, setReturnTo] = useState<string | null>(null);
 
 const validateField = (name: string, value: string) => {
   let message = "";
@@ -118,6 +139,8 @@ const handleSubmit = async (
     lastName: String(formData.get("lastName") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim(),
     password: String(formData.get("password") ?? ""),
+      returnTo: returnTo,
+
   };
 
   setError("");
@@ -265,11 +288,29 @@ if (!response.ok) {
                   </div>
                 )}
 
-                {success && (
-                  <div className="mb-4 rounded-md bg-green-50 border border-green-200 p-3 text-sm text-green-700">
-                    {"Registration successful! A verification email has been sent to your email address."}
-                  </div>
-                )}
+            {success && (
+                <div
+                    role="status"
+                    className="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+                >
+                    Registration successful! A verification email has been sent to your email address.
+
+                    <p className="mt-3">
+                        Please verify your email before logging in.
+                    </p>
+
+                    <Link
+                        href={
+                            returnTo
+                                ? `/login?returnTo=${encodeURIComponent(returnTo)}`
+                                : "/login"
+                        }
+                        className="mt-3 inline-block font-semibold text-blue-700 hover:text-blue-800"
+                    >
+                        Continue to Login
+                    </Link>
+                </div>
+            )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="firstName" className="mb-2 block text-sm font-medium text-slate-700">
@@ -453,3 +494,14 @@ if (!response.ok) {
 
 
 
+export default function RegisterPage() {
+    return (
+        <Suspense fallback={
+            <div className="flex min-h-screen items-center justify-center">
+                Loading registration page...
+            </div>
+        }>
+            <RegisterForm />
+        </Suspense>
+    );
+}

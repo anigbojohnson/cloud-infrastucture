@@ -27,9 +27,9 @@ public record RegisterRequest(
         regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])\\S+$",
         message = "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character, with no spaces"
     )
-    String password
+    String password,
 
-
-
+    @Size(max = 2048, message = "Return destination is too long")
+    String returnTo
 
 ) {}

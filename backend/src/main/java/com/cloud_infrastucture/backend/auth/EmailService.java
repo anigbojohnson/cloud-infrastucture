@@ -9,6 +9,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.mail.MailException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -56,38 +57,49 @@ public class EmailService {
         }
     }
 
-    public void sendVerificationEmail(String recipient, String rawToken) {
 
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
+public void sendVerificationEmail(
+        String recipient,
+        String rawToken,
+        String returnTo) {
 
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    message,
-                    true,
-                    StandardCharsets.UTF_8.name()
-            );
+    try {
+        MimeMessage message = mailSender.createMimeMessage();
 
-            helper.setFrom(senderEmail);
-            helper.setTo(recipient);
-            helper.setSubject("Verify your Cloud Infrastructure account");
+        MimeMessageHelper helper = new MimeMessageHelper(
+                message,
+                true,
+                StandardCharsets.UTF_8.name()
+        );
 
-            String verificationLink =
-                    baseUrl
-                    + "/api/v1/auth/verify-email?token="
-                    + rawToken;
-            String htmlContent = loadEmailTemplate(verificationLink);
+        helper.setFrom(senderEmail);
+        helper.setTo(recipient);
+        helper.setSubject("Verify your Cloud Infrastructure account");
 
-            helper.setText(htmlContent, true);
+        String verificationLink =
+                baseUrl
+                + "/api/v1/auth/verify-email?token="
+                + URLEncoder.encode(rawToken, StandardCharsets.UTF_8);
 
-            mailSender.send(message);
-
-        } catch (MessagingException | IOException exception) {
-            throw new EmailSendingException(
-                 "Failed to send verification email.",
-                exception
-            );
+        if (returnTo != null && !returnTo.isBlank()) {
+            verificationLink += "&returnTo="
+                    + URLEncoder.encode(returnTo, StandardCharsets.UTF_8);
         }
+
+        String htmlContent = loadEmailTemplate(verificationLink);
+
+        helper.setText(htmlContent, true);
+
+        mailSender.send(message);
+
+    } catch (MailException | MessagingException | IOException exception) {
+        throw new EmailSendingException(
+                "Failed to send email, Please try again later",
+                exception
+        );
     }
+}
+
 
 
 public void sendInvitationEmail(
@@ -148,12 +160,12 @@ public void sendInvitationEmail(
 
         mailSender.send(message);
 
-    } catch (MessagingException | IOException exception) {
+    } catch (MailException | MessagingException | IOException exception) {
 
-        throw new EmailSendingException(
-                "Failed to send organization invitation email.",
-                exception
-        );
+    throw new EmailSendingException(
+            "Unable to send organization invitation email. Please try again later.",
+            exception
+    );
     }
 }
 

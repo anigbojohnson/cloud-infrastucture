@@ -23,6 +23,8 @@ function LoginForm() {
 
   const emailVerified = searchParams.get("verified") === "true";
 
+  const returnTo = searchParams.get("returnTo");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -98,9 +100,23 @@ function LoginForm() {
 
         setPassword("");
 
-        // STEP 6: Redirect based on organization membership.
-        if (memberships.length === 0) {
+      // Retrieve the invitation destination.
+      const pendingReturnTo =
+          returnTo || localStorage.getItem("pendingReturnTo");
+
+        // Validate the destination before redirecting.
+        if (
+            pendingReturnTo &&
+            pendingReturnTo.startsWith("/") &&
+            !pendingReturnTo.startsWith("//") &&
+            !pendingReturnTo.includes("\\")
+        ) {
+            localStorage.removeItem("pendingReturnTo");
+            router.replace(pendingReturnTo);
+
+        } else if (memberships.length === 0) {
             router.replace("/onboarding/organization");
+
         } else {
             router.replace("/dashboard");
         }
